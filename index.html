@@ -1,1 +1,1277 @@
-<!DOCTYPE html><html><head><title>Campus Placement System</title><style>body{font-family:Arial;background:linear-gradient(135deg,#667eea,#764ba2);padding:20px}h1{color:white;text-align:center}.card{background:white;border-radius:16px;padding:20px;margin:15px}</style></head><body><h1>🎓 Campus Placement Management System</h1><div class="card"><h3>Dashboard</h3><p>Students: 24 | Companies: 8 | Drives: 9 | Offers: 8</p></div><div class="card"><h3>Features</h3><p>Student management, Company drives, Eligibility matching, Application pipeline, Analytics</p></div></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Campus Placement Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2f7; --surface:#ffffff; --surface2:#f6f8fb; --ink:#14213d; --muted:#64748b;
+  --line:#e2e8f0; --navy:#0c1d3a; --navy2:#12294f; --blue:#2563eb; --blue-soft:#e8effd;
+  --teal:#0d9488; --teal-soft:#e0f5f2; --amber:#d97706; --amber-soft:#fdf0dc;
+  --rose:#e11d48; --rose-soft:#fde8ee; --violet:#7c3aed; --violet-soft:#efe9fd;
+  --shadow:0 1px 2px rgba(15,35,70,.05),0 8px 24px -12px rgba(15,35,70,.14);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0a1120; --surface:#111c31; --surface2:#16233c; --ink:#e8eef8; --muted:#94a7c2;
+    --line:#22334f; --blue-soft:#1a2f57; --teal-soft:#0d3330; --amber-soft:#3a2b10;
+    --rose-soft:#3d1622; --violet-soft:#2a1e4d;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 26px -12px rgba(0,0,0,.55);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Manrope",system-ui,sans-serif;background:var(--bg);color:var(--ink);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:40px}
+h1,h2,h3{font-family:"Sora","Manrope",sans-serif;margin:0}
+p{margin:0}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid rgba(37,99,235,.45);outline-offset:2px;border-radius:8px}
+
+/* ---------- Layout ---------- */
+.app{display:grid;grid-template-columns:264px 1fr;min-height:100vh}
+.sidebar{background:linear-gradient(180deg,var(--navy) 0%,var(--navy2) 100%);color:#dbe6f7;
+  padding:22px 16px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh;z-index:40}
+.brand{display:flex;gap:12px;align-items:center;padding:2px 6px}
+.brand-mark{width:46px;height:46px;border-radius:13px;background:var(--blue);display:grid;place-items:center;flex:none;box-shadow:0 8px 18px -6px rgba(37,99,235,.7)}
+.brand-mark svg{width:26px;height:26px;stroke:#fff}
+.brand h1{font-size:16.5px;line-height:1.2;color:#fff}
+.brand p{font-size:12px;color:#93a9cc;margin-top:2px}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav-label{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7d94b8;padding:10px 12px 5px}
+.nav button{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:0;
+  color:#c3d3ec;font-weight:600;font-size:14.5px;padding:11px 12px;border-radius:11px;transition:background .15s,color .15s}
+.nav button svg{width:19px;height:19px;flex:none}
+.nav button:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav button.active{background:var(--blue);color:#fff;box-shadow:0 8px 18px -8px rgba(37,99,235,.9)}
+.nav .count{margin-left:auto;background:rgba(255,255,255,.16);color:#fff;font-size:11.5px;font-weight:800;
+  padding:2px 8px;border-radius:99px}
+.season-card{margin-top:auto;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+  border-radius:14px;padding:15px}
+.season-card h3{font-size:13.5px;color:#fff}
+.season-card p{font-size:12.5px;color:#a9bedd;margin-top:4px;line-height:1.45}
+.progress{height:8px;border-radius:99px;background:rgba(255,255,255,.16);margin-top:11px;overflow:hidden}
+.progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2dd4bf,#38bdf8);transition:width .5s ease}
+.admin{display:flex;gap:10px;align-items:center;padding:2px 6px}
+.admin .avatar{background:#f59e0b;color:#fff}
+.admin b{font-size:13.5px;color:#fff;display:block}
+.admin span{font-size:12px;color:#93a9cc}
+.scrim{display:none}
+
+.main{min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  padding:14px clamp(16px,3vw,34px);display:flex;align-items:center;gap:14px}
+.icon-btn.menu-btn{display:none}
+.icon-btn{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--surface);
+  display:grid;place-items:center;flex:none;position:relative}
+.icon-btn svg{width:20px;height:20px}
+.icon-btn .dot{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--rose);border:2px solid var(--surface)}
+.page-title{min-width:0}
+.page-title h2{font-size:clamp(18px,2.4vw,23px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.page-title p{font-size:13px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.search-wrap{margin-left:auto;position:relative;width:min(320px,38vw)}
+.search-wrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--muted);pointer-events:none}
+.search-wrap input{width:100%;height:42px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);
+  padding:0 14px 0 38px;font-size:14px}
+.search-results{position:absolute;top:calc(100% + 8px);right:0;left:0;background:var(--surface);border:1px solid var(--line);
+  border-radius:14px;box-shadow:var(--shadow);padding:6px;display:none;max-height:340px;overflow:auto}
+.search-results.open{display:block}
+.search-results button{display:flex;width:100%;gap:10px;align-items:center;text-align:left;background:none;border:0;
+  padding:9px 10px;border-radius:10px;font-size:14px}
+.search-results button:hover{background:var(--surface2)}
+.search-results small{color:var(--muted);display:block;font-size:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;
+  padding:10px 17px;font-weight:800;font-size:14px;background:var(--blue);color:#fff;transition:filter .15s,transform .1s;white-space:nowrap}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:scale(.98)}
+.btn svg{width:17px;height:17px}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.btn.teal{background:var(--teal)}
+.btn.small{padding:7px 13px;font-size:13px;min-height:38px;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+.content{padding:clamp(16px,3vw,34px);display:flex;flex-direction:column;gap:20px;max-width:1320px;width:100%;margin:0 auto}
+.view{display:none;flex-direction:column;gap:20px;animation:rise .35s ease both}
+.view.active{display:flex}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.view{animation:none}html{scroll-behavior:auto}}
+
+/* ---------- Cards & shared ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.card-head{display:flex;align-items:center;gap:10px;margin-bottom:15px;flex-wrap:wrap}
+.card-head h3{font-size:16px}
+.card-head p{font-size:13px;color:var(--muted);width:100%}
+.card-head .spacer{margin-left:auto}
+.grid-2{display:grid;grid-template-columns:1.55fr 1fr;gap:20px;align-items:start}
+.grid-2-eq{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:18px;display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;transition:transform .15s,border-color .15s}
+.kpi:hover{transform:translateY(-2px);border-color:var(--blue)}
+.kpi .ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;flex:none}
+.kpi .ic svg{width:23px;height:23px}
+.ic.blue{background:var(--blue-soft);color:var(--blue)} .ic.teal{background:var(--teal-soft);color:var(--teal)}
+.ic.amber{background:var(--amber-soft);color:var(--amber)} .ic.violet{background:var(--violet-soft);color:var(--violet)}
+.ic.rose{background:var(--rose-soft);color:var(--rose)}
+.kpi .num{font-family:"Sora",sans-serif;font-size:27px;font-weight:800;line-height:1.05}
+.kpi .lbl{font-size:13px;color:var(--muted);font-weight:600;margin-top:2px}
+.kpi .sub{font-size:12px;font-weight:700;margin-top:5px}
+.up{color:var(--teal)} .warn{color:var(--amber)}
+.avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13.5px;color:#fff;flex:none}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.pill.placed,.pill.offer,.pill.completed,.pill.eligible{background:var(--teal-soft);color:var(--teal)}
+.pill.process,.pill.interview,.pill.ongoing{background:var(--amber-soft);color:var(--amber)}
+.pill.notplaced,.pill.rejected,.pill.noteligible{background:var(--rose-soft);color:var(--rose)}
+.pill.applied,.pill.upcoming{background:var(--blue-soft);color:var(--blue)}
+.pill.shortlisted{background:var(--violet-soft);color:var(--violet)}
+.pill.neutral{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+.tag{display:inline-block;font-size:12px;font-weight:700;background:var(--surface2);border:1px solid var(--line);
+  padding:3px 9px;border-radius:8px;margin:0 5px 5px 0}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.toolbar input[type="search"],.toolbar select,.field input,.field select,.field textarea{
+  height:42px;border:1px solid var(--line);border-radius:11px;background:var(--surface);padding:0 13px;font-size:14px}
+.toolbar input[type="search"]{flex:1;min-width:180px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:8px 15px;
+  font-weight:700;font-size:13px;min-height:38px}
+.chip.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+@media (prefers-color-scheme:dark){.chip.active{background:var(--blue);border-color:var(--blue)}}
+.empty{text-align:center;color:var(--muted);padding:38px 16px;font-size:14.5px}
+.empty b{color:var(--ink);display:block;font-size:16px;margin-bottom:5px;font-family:"Sora",sans-serif}
+
+/* ---------- Tables ---------- */
+.table-wrap{overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr{transition:background .12s}
+tbody tr.clickable{cursor:pointer}
+tbody tr.clickable:hover{background:var(--surface2)}
+tr:last-child td{border-bottom:0}
+.person{display:flex;gap:11px;align-items:center;min-width:0}
+.person b{display:block;font-size:14.5px}
+.person small{color:var(--muted);font-size:12.5px}
+.cgpa{font-weight:800;font-family:"Sora",sans-serif}
+
+/* ---------- Lists, drives, companies ---------- */
+.list{display:flex;flex-direction:column}
+.list-row{display:flex;gap:13px;align-items:center;padding:13px 4px;border-bottom:1px solid var(--line);width:100%;
+  background:none;border-top:0;border-left:0;border-right:0;text-align:left}
+.list-row:last-child{border-bottom:0}
+.list-row:hover .row-title{color:var(--blue)}
+.row-title{font-weight:800;font-size:14.5px;transition:color .12s}
+.row-sub{font-size:13px;color:var(--muted);margin-top:1px}
+.row-end{margin-left:auto;text-align:right;flex:none}
+.logo-tile{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-family:"Sora",sans-serif;
+  font-weight:800;font-size:16px;color:#fff;flex:none}
+.company-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.company-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:19px;text-align:left;width:100%;transition:transform .15s,border-color .15s}
+.company-card:hover{transform:translateY(-3px);border-color:var(--blue)}
+.company-card h3{font-size:17px;margin-top:13px}
+.company-card .role{color:var(--muted);font-size:13.5px;margin-top:2px}
+.meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
+.meta-grid div{background:var(--surface2);border-radius:11px;padding:9px 12px}
+.meta-grid small{display:block;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.meta-grid b{font-size:14px}
+.drive-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.drive-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:19px}
+.drive-top{display:flex;gap:13px;align-items:flex-start}
+.drive-top h3{font-size:16.5px}
+.drive-actions{display:flex;gap:9px;margin-top:15px;flex-wrap:wrap}
+.date-badge{text-align:center;background:var(--blue-soft);color:var(--blue);border-radius:12px;padding:7px 11px;flex:none}
+.date-badge b{font-family:"Sora",sans-serif;font-size:18px;display:block;line-height:1}
+.date-badge small{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+
+/* ---------- Kanban ---------- */
+.kanban{display:grid;grid-template-columns:repeat(5,1fr);gap:13px;align-items:start}
+.kcol{background:var(--surface2);border:1px solid var(--line);border-radius:15px;padding:12px;min-height:130px}
+.kcol h4{margin:2px 4px 11px;font-size:13px;display:flex;align-items:center;gap:7px}
+.kcol h4 .n{margin-left:auto;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:1px 8px;font-size:12px}
+.kcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;box-shadow:var(--shadow)}
+.kcard b{font-size:14px;display:block}
+.kcard small{color:var(--muted);font-size:12.5px;display:block;margin-top:1px}
+.kcard .move{display:flex;gap:7px;margin-top:10px}
+.kcard .move button{flex:1;border:1px solid var(--line);background:var(--surface2);border-radius:9px;
+  font-size:12px;font-weight:800;padding:6px 4px;min-height:36px}
+.kcard .move button:hover{border-color:var(--blue);color:var(--blue)}
+.kcard .move button:disabled{opacity:.35;cursor:not-allowed}
+.dotc{width:9px;height:9px;border-radius:50%;flex:none}
+
+/* ---------- Charts ---------- */
+.chart-flex{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.legend{display:flex;flex-direction:column;gap:9px;font-size:13.5px;font-weight:600}
+.legend span{display:flex;align-items:center;gap:8px}
+.legend b{margin-left:auto;padding-left:18px;font-family:"Sora",sans-serif}
+.bars{display:flex;flex-direction:column;gap:13px}
+.bar-row{display:grid;grid-template-columns:74px 1fr 64px;gap:11px;align-items:center;font-size:13px;font-weight:700}
+.bar-track{height:11px;background:var(--surface2);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;transition:width .6s ease}
+.bar-row .val{text-align:right;color:var(--muted);font-size:12.5px}
+.funnel{display:flex;flex-direction:column;gap:8px}
+.funnel-row{display:flex;align-items:center;gap:12px;font-size:13.5px;font-weight:700}
+.funnel-bar{height:34px;border-radius:9px;display:flex;align-items:center;padding:0 12px;color:#fff;font-weight:800;
+  font-size:13px;min-width:118px;transition:width .6s ease}
+.funnel-row .n{font-family:"Sora",sans-serif}
+
+/* ---------- Eligibility ---------- */
+.elig-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{display:flex;flex-direction:column;gap:7px;min-width:0}
+.field input,.field select,.field textarea{width:100%;min-width:0}
+.field label{font-size:13px;font-weight:800}
+.field textarea{height:auto;padding:11px 13px;resize:vertical}
+.check-list{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.check-item{display:flex;gap:11px;align-items:flex-start;background:var(--surface2);border:1px solid var(--line);
+  border-radius:12px;padding:12px 14px;font-size:14px}
+.check-item .st{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none;color:#fff}
+.check-item .st svg{width:14px;height:14px}
+.check-item small{color:var(--muted);display:block;margin-top:1px}
+.score-ring{position:relative;width:118px;height:118px;flex:none}
+.score-ring .center{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.score-ring .center b{font-family:"Sora",sans-serif;font-size:26px;line-height:1}
+.score-ring .center small{color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+
+/* ---------- Modal / toast ---------- */
+.overlay{position:fixed;inset:0;background:rgba(8,18,38,.55);backdrop-filter:blur(3px);z-index:80;
+  display:none;align-items:flex-end;justify-content:center;padding:0}
+.overlay.open{display:flex}
+.modal{background:var(--surface);width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;
+  padding:24px;animation:up .28s ease both}
+@media(min-width:640px){.overlay{align-items:center;padding:22px}.modal{border-radius:20px}}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.modal-head{display:flex;align-items:flex-start;gap:13px;margin-bottom:17px}
+.modal-head h3{font-size:19px}
+.modal-head p{color:var(--muted);font-size:13.5px;margin-top:2px}
+.modal-head .icon-btn{margin-left:auto}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid .full{grid-column:1/-1}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:15px 0}
+.detail-grid div{background:var(--surface2);border-radius:12px;padding:11px 13px}
+.detail-grid small{display:block;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+.detail-grid b{font-size:14.5px}
+.modal-actions{display:flex;gap:10px;margin-top:19px;flex-wrap:wrap}
+.modal-actions .btn{flex:1}
+.toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,80px);background:var(--navy);color:#fff;font-weight:700;font-size:14px;
+  padding:13px 20px;border-radius:13px;box-shadow:0 16px 34px -10px rgba(0,0,0,.45);z-index:100;
+  transition:transform .35s ease,opacity .35s ease;max-width:calc(100vw - 32px);text-align:center;
+  opacity:0;visibility:hidden}
+.toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
+.hero-band{background:linear-gradient(120deg,var(--navy) 0%,#1d3f78 62%,#155e75 100%);color:#fff;border-radius:20px;
+  padding:clamp(20px,3.4vw,32px);display:flex;gap:20px;align-items:center;flex-wrap:wrap;box-shadow:var(--shadow)}
+.hero-band h2{font-size:clamp(21px,3.2vw,30px);line-height:1.18;max-width:560px}
+.hero-band p{color:#bcd0ee;font-size:14.5px;margin-top:8px;max-width:560px;line-height:1.55}
+.hero-band .btn{background:#fff;color:var(--navy)}
+.hero-band .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+.hero-stats{margin-left:auto;display:flex;gap:26px}
+.hero-stats div{text-align:center}
+.hero-stats b{font-family:"Sora",sans-serif;font-size:26px;display:block}
+.hero-stats small{color:#a9bedd;font-size:12px;font-weight:700}
+.stack-row{display:flex;flex-wrap:wrap;gap:9px}
+.stack-chip{display:inline-flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--line);
+  border-radius:11px;padding:9px 14px;font-weight:800;font-size:13.5px}
+.stack-chip i{width:9px;height:9px;border-radius:3px;flex:none}
+.footer-note{text-align:center;color:var(--muted);font-size:12.5px;padding:4px 0 10px}
+
+/* ---------- Responsive ---------- */
+@media(max-width:1120px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .company-grid{grid-template-columns:repeat(2,1fr)}
+  .kanban{grid-template-columns:repeat(3,1fr)}
+  .grid-2,.grid-2-eq{grid-template-columns:1fr}
+}
+@media(max-width:860px){
+  .app{grid-template-columns:1fr}
+  .sidebar{display:none;position:fixed;left:0;top:0;width:272px;box-shadow:0 0 60px rgba(0,0,0,.4)}
+  .sidebar.open{display:flex;animation:drawerIn .28s ease both}
+  @keyframes drawerIn{from{transform:translateX(-100%)}to{transform:none}}
+  .scrim{display:block;position:fixed;inset:0;background:rgba(8,18,38,.5);z-index:35;opacity:0;pointer-events:none;transition:opacity .3s}
+  .scrim.open{opacity:1;pointer-events:auto}
+  .icon-btn.menu-btn{display:grid}
+  .hero-stats{gap:12px;width:100%}
+  .hero-stats div{flex:1}
+  .hero-stats b{font-size:20px;white-space:nowrap}
+  .search-wrap{display:none}
+  .drive-grid,.elig-grid{grid-template-columns:1fr}
+  .hero-stats{margin-left:0}
+}
+@media(max-width:620px){
+  .kpis{grid-template-columns:1fr 1fr;gap:11px}
+  .kpi{padding:14px;flex-direction:column;gap:10px}
+  .kpi .num{font-size:23px}
+  .company-grid{grid-template-columns:1fr}
+  .kanban{grid-template-columns:1fr}
+  .form-grid,.detail-grid{grid-template-columns:1fr}
+  .topbar .btn .btn-text{display:none}
+  .topbar .btn{padding:10px 12px}
+  .page-title p{display:none}
+  table,thead,tbody,tr,td{display:block;width:100%}
+  thead{display:none}
+  tbody tr{border:1px solid var(--line);border-radius:14px;padding:8px 13px;margin-bottom:11px;background:var(--surface)}
+  td{border:0;padding:7px 0;display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:right}
+  td::before{content:attr(data-label);font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);text-align:left}
+  td:first-child::before{display:none}
+  td:first-child{text-align:left}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="scrim" id="scrim"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9 12 4 2 9l10 5 10-5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v5"/></svg>
+      </div>
+      <div>
+        <h1>Campus Placement</h1>
+        <p>Management System</p>
+      </div>
+    </div>
+
+    <nav class="nav" id="mainNav">
+      <div class="nav-label">Overview</div>
+      <button data-view="dashboard" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</button>
+      <button data-view="analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M8 17V9M13 17V5M18 17v-7"/></svg>Analytics</button>
+      <div class="nav-label">Placement Cell</div>
+      <button data-view="students"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Students<span class="count" id="navStudentCount">24</span></button>
+      <button data-view="companies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 21v-4h6v4M8 7h2m4 0h2M8 11h2m4 0h2"/></svg>Companies<span class="count" id="navCompanyCount">8</span></button>
+      <button data-view="drives"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Placement Drives<span class="count" id="navDriveCount">9</span></button>
+      <button data-view="applications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>Applications<span class="count" id="navAppCount">0</span></button>
+      <div class="nav-label">Smart Tools</div>
+      <button data-view="eligibility"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="m9 11.5 2 2 4-4.5"/></svg>Eligibility Checker</button>
+      <button data-view="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg>About the Project</button>
+    </nav>
+
+    <div class="season-card">
+      <h3>Placement Season 2026–27</h3>
+      <p id="seasonText">8 of 24 students placed so far. Season in progress.</p>
+      <div class="progress"><i id="seasonBar" style="width:33%"></i></div>
+    </div>
+
+    <div class="admin">
+      <div class="avatar">PC</div>
+      <div><b>Placement Cell</b><span>Admin account</span></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="page-title">
+        <h2 id="pageTitle">Dashboard</h2>
+        <p id="pageSub">Placement season at a glance</p>
+      </div>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="search" id="globalSearch" placeholder="Search students or companies…" aria-label="Search students or companies" autocomplete="off">
+        <div class="search-results" id="searchResults"></div>
+      </div>
+      <button class="icon-btn" id="bellBtn" aria-label="View notifications">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>
+        <span class="dot"></span>
+      </button>
+      <button class="btn" data-action="add-student">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        <span class="btn-text">Add Student</span>
+      </button>
+    </header>
+
+    <main class="content">
+      <section class="view active" id="view-dashboard"></section>
+      <section class="view" id="view-students"></section>
+      <section class="view" id="view-companies"></section>
+      <section class="view" id="view-drives"></section>
+      <section class="view" id="view-applications"></section>
+      <section class="view" id="view-eligibility"></section>
+      <section class="view" id="view-analytics"></section>
+      <section class="view" id="view-about"></section>
+      <p class="footer-note">Campus Placement Management System · MCA Project · Python · Flask · SQLite · HTML / CSS / JavaScript</p>
+    </main>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true">
+  <div class="modal" id="modalBox"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ================= Demo data ================= */
+var AVATAR_COLORS=["#2563eb","#0d9488","#d97706","#7c3aed","#e11d48","#0891b2","#65a30d","#db2777"];
+var DEPT_COLORS={CSE:"#2563eb",IT:"#0d9488",MCA:"#7c3aed",ECE:"#d97706",EEE:"#e11d48",MECH:"#64748b"};
+
+var students=[
+ {id:1,name:"Priya Sharma",roll:"MCA2401",dept:"MCA",cgpa:9.4,backlogs:0,skills:["Python","Flask","SQL","React"],status:"Placed",company:"Zoho",pkg:8.4},
+ {id:2,name:"Karthik Raja",roll:"CSE2402",dept:"CSE",cgpa:9.1,backlogs:0,skills:["Java","Spring","MySQL"],status:"Placed",company:"Accenture",pkg:6.5},
+ {id:3,name:"Ananya Iyer",roll:"CSE2403",dept:"CSE",cgpa:8.9,backlogs:0,skills:["Python","Machine Learning","SQL"],status:"Placed",company:"Zoho",pkg:8.4},
+ {id:4,name:"Rohit Verma",roll:"IT2404",dept:"IT",cgpa:8.6,backlogs:0,skills:["JavaScript","React","Node.js"],status:"Placed",company:"Cognizant",pkg:6.75},
+ {id:5,name:"Sneha Patel",roll:"MCA2405",dept:"MCA",cgpa:8.8,backlogs:0,skills:["Python","Django","PostgreSQL"],status:"Placed",company:"Capgemini",pkg:7.5},
+ {id:6,name:"Arjun Nair",roll:"ECE2406",dept:"ECE",cgpa:8.4,backlogs:0,skills:["C","Embedded","Python"],status:"Placed",company:"HCLTech",pkg:5.5},
+ {id:7,name:"Divya Menon",roll:"CSE2407",dept:"CSE",cgpa:9.0,backlogs:0,skills:["Java","AWS","Docker"],status:"Placed",company:"Infosys",pkg:9.5},
+ {id:8,name:"Vikram Singh",roll:"IT2408",dept:"IT",cgpa:8.2,backlogs:0,skills:["Python","Data Analysis","SQL"],status:"Placed",company:"TCS",pkg:7.0},
+ {id:9,name:"Meera Krishnan",roll:"MCA2409",dept:"MCA",cgpa:8.7,backlogs:0,skills:["Python","Flask","JavaScript"],status:"In Process"},
+ {id:10,name:"Rahul Gupta",roll:"CSE2410",dept:"CSE",cgpa:7.9,backlogs:0,skills:["Java","React","SQL"],status:"In Process"},
+ {id:11,name:"Kavitha Reddy",roll:"IT2411",dept:"IT",cgpa:8.3,backlogs:0,skills:["Python","Testing","SQL"],status:"In Process"},
+ {id:12,name:"Nikhil Rao",roll:"CSE2412",dept:"CSE",cgpa:7.6,backlogs:1,skills:["C++","JavaScript","HTML"],status:"In Process"},
+ {id:13,name:"Ishita Bose",roll:"ECE2413",dept:"ECE",cgpa:8.1,backlogs:0,skills:["Python","IoT","C"],status:"In Process"},
+ {id:14,name:"Surya Prakash",roll:"MCA2414",dept:"MCA",cgpa:7.8,backlogs:0,skills:["Java","MySQL","HTML"],status:"In Process"},
+ {id:15,name:"Lakshmi Devi",roll:"CSE2415",dept:"CSE",cgpa:8.5,backlogs:0,skills:["Python","React","MongoDB"],status:"In Process"},
+ {id:16,name:"Aditya Kumar",roll:"EEE2416",dept:"EEE",cgpa:7.4,backlogs:0,skills:["Python","MATLAB","SQL"],status:"In Process"},
+ {id:17,name:"Nandini Das",roll:"IT2417",dept:"IT",cgpa:7.2,backlogs:1,skills:["JavaScript","HTML","CSS"],status:"Not Placed"},
+ {id:18,name:"Manoj Kumar",roll:"MECH2418",dept:"MECH",cgpa:7.7,backlogs:0,skills:["AutoCAD","Python","Excel"],status:"Not Placed"},
+ {id:19,name:"Revathi S",roll:"MCA2419",dept:"MCA",cgpa:7.1,backlogs:0,skills:["Python","SQL","Excel"],status:"Not Placed"},
+ {id:20,name:"Deepak Yadav",roll:"CSE2420",dept:"CSE",cgpa:6.8,backlogs:2,skills:["Java","HTML"],status:"Not Placed"},
+ {id:21,name:"Harini Venkatesh",roll:"ECE2421",dept:"ECE",cgpa:7.9,backlogs:0,skills:["C","Python","VLSI"],status:"Not Placed"},
+ {id:22,name:"Varun Teja",roll:"IT2422",dept:"IT",cgpa:7.5,backlogs:0,skills:["JavaScript","Node.js","SQL"],status:"Not Placed"},
+ {id:23,name:"Pooja Mishra",roll:"MCA2423",dept:"MCA",cgpa:8.0,backlogs:0,skills:["Python","Django","React"],status:"Not Placed"},
+ {id:24,name:"Aarav Malhotra",roll:"CSE2424",dept:"CSE",cgpa:7.3,backlogs:1,skills:["C++","Python","Git"],status:"Not Placed"}
+];
+
+var companies=[
+ {id:1,name:"Zoho",role:"Software Developer",pkg:8.4,location:"Chennai",type:"Product",color:"#e11d48",about:"Product-based SaaS company building business software used worldwide."},
+ {id:2,name:"Infosys",role:"Systems Engineer",pkg:3.6,location:"Bengaluru",type:"Service",color:"#2563eb",about:"Global IT services and consulting leader with large campus hiring."},
+ {id:3,name:"TCS",role:"Assistant System Engineer",pkg:3.36,location:"Hyderabad",type:"Service",color:"#7c3aed",about:"India's largest IT services company, hiring through the TCS NQT."},
+ {id:4,name:"Accenture",role:"Associate Software Engineer",pkg:4.5,location:"Pune",type:"Service",color:"#0d9488",about:"Global professional services company focused on digital and cloud."},
+ {id:5,name:"Cognizant",role:"Programmer Analyst",pkg:4.0,location:"Coimbatore",type:"Service",color:"#0891b2",about:"IT services and consulting firm with strong engineering delivery centres."},
+ {id:6,name:"Capgemini",role:"Software Engineer",pkg:4.25,location:"Mumbai",type:"Service",color:"#d97706",about:"Technology and consulting group hiring for cloud and data roles."},
+ {id:7,name:"Wipro",role:"Project Engineer",pkg:3.5,location:"Bengaluru",type:"Service",color:"#65a30d",about:"IT, consulting and business process services company."},
+ {id:8,name:"HCLTech",role:"Graduate Engineer Trainee",pkg:4.0,location:"Chennai",type:"Service",color:"#db2777",about:"Global technology company across software, engineering and R&D."}
+];
+
+var drives=[
+ {id:1,companyId:1,role:"Software Developer",date:"2027-01-08",minCgpa:8.0,maxBacklogs:0,depts:["CSE","IT","MCA"],openings:6,skills:["Python","SQL"],status:"Upcoming",venue:"Main Auditorium"},
+ {id:2,companyId:2,role:"Systems Engineer",date:"2027-01-12",minCgpa:6.5,maxBacklogs:0,depts:["CSE","IT","MCA","ECE","EEE"],openings:20,skills:["Java","SQL"],status:"Upcoming",venue:"Seminar Hall A"},
+ {id:3,companyId:3,role:"Assistant System Engineer",date:"2027-01-15",minCgpa:6.0,maxBacklogs:1,depts:["CSE","IT","MCA","ECE","EEE","MECH"],openings:25,skills:["Python"],status:"Upcoming",venue:"Online Test Centre"},
+ {id:4,companyId:4,role:"Associate Software Engineer",date:"2026-12-28",minCgpa:7.0,maxBacklogs:0,depts:["CSE","IT","MCA"],openings:12,skills:["JavaScript","SQL"],status:"Ongoing",venue:"Placement Block"},
+ {id:5,companyId:5,role:"Programmer Analyst",date:"2027-01-20",minCgpa:7.0,maxBacklogs:0,depts:["CSE","IT","MCA","ECE"],openings:10,skills:["Python","SQL"],status:"Upcoming",venue:"Seminar Hall B"},
+ {id:6,companyId:6,role:"Software Engineer",date:"2026-12-20",minCgpa:7.5,maxBacklogs:0,depts:["CSE","IT","MCA"],openings:8,skills:["Java","SQL"],status:"Completed",venue:"Main Auditorium"},
+ {id:7,companyId:7,role:"Project Engineer",date:"2027-01-25",minCgpa:6.5,maxBacklogs:1,depts:["CSE","IT","ECE","EEE"],openings:15,skills:["Java"],status:"Upcoming",venue:"Online Test Centre"},
+ {id:8,companyId:8,role:"Graduate Engineer Trainee",date:"2026-12-18",minCgpa:7.0,maxBacklogs:0,depts:["CSE","IT","ECE","EEE"],openings:9,skills:["C","Python"],status:"Completed",venue:"Placement Block"},
+ {id:9,companyId:1,role:"Member Technical Staff",date:"2027-02-03",minCgpa:8.5,maxBacklogs:0,depts:["CSE","MCA"],openings:4,skills:["Python","Flask"],status:"Upcoming",venue:"Main Auditorium"}
+];
+
+var STAGES=["Applied","Shortlisted","Interview","Offer","Rejected"];
+var applications=[
+ {id:1,studentId:9,companyId:1,stage:"Interview",applied:"2026-12-10"},
+ {id:2,studentId:15,companyId:1,stage:"Shortlisted",applied:"2026-12-11"},
+ {id:3,studentId:10,companyId:4,stage:"Interview",applied:"2026-12-12"},
+ {id:4,studentId:11,companyId:5,stage:"Shortlisted",applied:"2026-12-13"},
+ {id:5,studentId:13,companyId:8,stage:"Applied",applied:"2026-12-14"},
+ {id:6,studentId:14,companyId:3,stage:"Applied",applied:"2026-12-15"},
+ {id:7,studentId:16,companyId:2,stage:"Shortlisted",applied:"2026-12-15"},
+ {id:8,studentId:12,companyId:7,stage:"Applied",applied:"2026-12-16"},
+ {id:9,studentId:23,companyId:6,stage:"Interview",applied:"2026-12-09"},
+ {id:10,studentId:22,companyId:4,stage:"Rejected",applied:"2026-12-08"},
+ {id:11,studentId:1,companyId:1,stage:"Offer",applied:"2026-11-28"},
+ {id:12,studentId:2,companyId:4,stage:"Offer",applied:"2026-11-30"},
+ {id:13,studentId:3,companyId:1,stage:"Offer",applied:"2026-11-28"},
+ {id:14,studentId:4,companyId:5,stage:"Offer",applied:"2026-12-02"},
+ {id:15,studentId:5,companyId:6,stage:"Offer",applied:"2026-12-05"},
+ {id:16,studentId:6,companyId:8,stage:"Offer",applied:"2026-12-04"},
+ {id:17,studentId:7,companyId:2,stage:"Offer",applied:"2026-12-01"},
+ {id:18,studentId:8,companyId:3,stage:"Offer",applied:"2026-12-03"}
+];
+
+var state={
+  view:"dashboard",
+  studentSearch:"", studentDept:"All", studentStatus:"All", studentSort:"cgpa",
+  companySearch:"", driveFilter:"All",
+  eligStudent:9, eligDrive:3, eligResult:null
+};
+var nextIds={student:25,company:9,drive:10,application:19};
+
+/* ================= Helpers ================= */
+function $(s,r){return (r||document).querySelector(s)}
+function $all(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function initials(name){return name.split(/\s+/).map(function(w){return w[0]}).slice(0,2).join("").toUpperCase()}
+function avatarHTML(name,size){
+  var c=AVATAR_COLORS[(name.charCodeAt(0)+name.length)%AVATAR_COLORS.length];
+  var st=size?' style="width:'+size+'px;height:'+size+'px;font-size:'+Math.round(size*0.36)+'px;background:'+c+'"':' style="background:'+c+'"';
+  return '<div class="avatar"'+st+'>'+esc(initials(name))+'</div>';
+}
+function studentById(id){return students.filter(function(s){return s.id===id})[0]}
+function companyById(id){return companies.filter(function(c){return c.id===id})[0]}
+function driveById(id){return drives.filter(function(d){return d.id===id})[0]}
+function fmtDate(iso){
+  var d=new Date(iso+"T00:00:00");
+  return d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
+}
+function statusPill(status){
+  var cls={"Placed":"placed","In Process":"process","Not Placed":"notplaced","Offer":"offer",
+    "Interview":"interview","Shortlisted":"shortlisted","Applied":"applied","Rejected":"rejected",
+    "Upcoming":"upcoming","Ongoing":"ongoing","Completed":"completed"}[status]||"neutral";
+  return '<span class="pill '+cls+'">'+esc(status)+'</span>';
+}
+function placedStudents(){return students.filter(function(s){return s.status==="Placed"})}
+function avgPackage(){
+  var p=placedStudents(); if(!p.length) return "0";
+  var sum=p.reduce(function(a,s){return a+(s.pkg||0)},0);
+  return (sum/p.length).toFixed(2);
+}
+function toast(msg){
+  var t=$("#toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove("show")},3200);
+}
+var ICONS={
+  users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>',
+  building:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 21v-4h6v4M8 7h2m4 0h2M8 11h2m4 0h2"/></svg>',
+  calendar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+  award:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.5 13 17 22l-5-3-5 3 1.5-9"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;vertical-align:-2px"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+  download:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
+};
+function donutSVG(segments,size,thickness){
+  var total=segments.reduce(function(a,s){return a+s.value},0)||1;
+  var r=(size-thickness)/2, c=2*Math.PI*r, offset=0, circles="";
+  segments.forEach(function(s){
+    var len=(s.value/total)*c;
+    circles+='<circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="'+s.color+
+      '" stroke-width="'+thickness+'" stroke-dasharray="'+Math.max(len-2,0)+' '+c+
+      '" stroke-dashoffset="'+(-offset)+'" transform="rotate(-90 '+size/2+' '+size/2+')"/>';
+    offset+=len;
+  });
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'" role="img">'+circles+'</svg>';
+}
+function deptStats(){
+  var depts={};
+  students.forEach(function(s){
+    if(!depts[s.dept]) depts[s.dept]={dept:s.dept,total:0,placed:0};
+    depts[s.dept].total++; if(s.status==="Placed") depts[s.dept].placed++;
+  });
+  return Object.keys(depts).map(function(k){return depts[k]})
+    .sort(function(a,b){return (b.placed/b.total)-(a.placed/a.total)});
+}
+function deptBarsHTML(){
+  return '<div class="bars">'+deptStats().map(function(d){
+    var pct=Math.round(d.placed/d.total*100);
+    return '<div class="bar-row"><span>'+d.dept+'</span>'+
+      '<div class="bar-track"><div class="bar-fill" style="width:'+pct+'%;background:'+(DEPT_COLORS[d.dept]||"#2563eb")+'"></div></div>'+
+      '<span class="val">'+d.placed+'/'+d.total+' · '+pct+'%</span></div>';
+  }).join("")+'</div>';
+}
+
+/* ================= Views ================= */
+function kpiHTML(icon,color,num,label,sub,view){
+  return '<button class="kpi" data-nav="'+view+'"><div class="ic '+color+'">'+ICONS[icon]+'</div>'+
+    '<div><div class="num">'+num+'</div><div class="lbl">'+label+'</div><div class="sub">'+sub+'</div></div></button>';
+}
+function renderDashboard(){
+  var placed=placedStudents().length;
+  var upcoming=drives.filter(function(d){return d.status!=="Completed"})
+    .sort(function(a,b){return a.date<b.date?-1:1}).slice(0,4);
+  var recent=applications.slice().sort(function(a,b){return a.applied<b.applied?1:-1}).slice(0,5);
+  var inProcess=students.filter(function(s){return s.status==="In Process"}).length;
+  var notPlaced=students.filter(function(s){return s.status==="Not Placed"}).length;
+  var rate=students.length?Math.round(placed/students.length*100):0;
+
+  $("#view-dashboard").innerHTML=
+  '<div class="hero-band"><div>'+
+    '<h2>Connecting talent with opportunity, one drive at a time.</h2>'+
+    '<p>Track students, companies, placement drives and applications for the 2026–27 season — with automatic eligibility matching built in.</p>'+
+    '<div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">'+
+      '<button class="btn" data-nav="eligibility">Check Eligibility</button>'+
+      '<button class="btn ghost" data-nav="drives">View Upcoming Drives</button>'+
+    '</div></div>'+
+    '<div class="hero-stats">'+
+      '<div><b>'+rate+'%</b><small>Placed so far</small></div>'+
+      '<div><b>₹'+avgPackage()+' LPA</b><small>Average package</small></div>'+
+      '<div><b>'+Math.max.apply(null,placedStudents().map(function(s){return s.pkg||0}).concat([0]))+' LPA</b><small>Highest package</small></div>'+
+    '</div></div>'+
+
+  '<div class="kpis">'+
+    kpiHTML("users","blue",students.length,"Registered Students",'<span class="up">'+inProcess+' in process</span>',"students")+
+    kpiHTML("building","violet",companies.length,"Partner Companies",'<span class="up">'+drives.filter(function(d){return d.status==="Upcoming"}).length+' drives upcoming</span>',"companies")+
+    kpiHTML("calendar","amber",drives.length,"Placement Drives",'<span class="warn">'+drives.filter(function(d){return d.status==="Ongoing"}).length+' ongoing now</span>',"drives")+
+    kpiHTML("award","teal",placed,"Offers Released",'<span class="up">Avg ₹'+avgPackage()+' LPA</span>',"applications")+
+  '</div>'+
+
+  '<div class="grid-2">'+
+    '<div class="card"><div class="card-head"><h3>Upcoming Drives</h3>'+
+      '<button class="btn ghost small spacer" data-nav="drives">View all</button></div>'+
+      '<div class="list">'+upcoming.map(function(d){
+        var c=companyById(d.companyId), dt=new Date(d.date+"T00:00:00");
+        return '<button class="list-row" data-action="open-drive" data-id="'+d.id+'">'+
+          '<div class="date-badge"><b>'+dt.getDate()+'</b><small>'+dt.toLocaleDateString("en-IN",{month:"short"})+'</small></div>'+
+          '<div><div class="row-title">'+esc(c.name)+' — '+esc(d.role)+'</div>'+
+          '<div class="row-sub">'+ICONS.pin+' '+esc(d.venue)+' · Min CGPA '+d.minCgpa.toFixed(1)+' · '+d.openings+' openings</div></div>'+
+          '<div class="row-end">'+statusPill(d.status)+'<div class="row-sub" style="margin-top:5px">₹'+c.pkg+' LPA</div></div></button>';
+      }).join("")+'</div></div>'+
+
+    '<div class="card"><div class="card-head"><h3>Placement Status</h3></div>'+
+      '<div class="chart-flex">'+
+        donutSVG([
+          {value:placed,color:"#0d9488"},
+          {value:inProcess,color:"#d97706"},
+          {value:notPlaced,color:"#e2e8f0"}
+        ],132,20)+
+        '<div class="legend" style="flex:1">'+
+          '<span><i class="dotc" style="background:#0d9488"></i>Placed<b>'+placed+'</b></span>'+
+          '<span><i class="dotc" style="background:#d97706"></i>In Process<b>'+inProcess+'</b></span>'+
+          '<span><i class="dotc" style="background:#cbd5e1"></i>Not Placed<b>'+notPlaced+'</b></span>'+
+        '</div></div>'+
+      '<div class="card-head" style="margin-top:20px"><h3 style="font-size:14.5px">Department-wise Placement</h3></div>'+
+      deptBarsHTML()+
+    '</div>'+
+  '</div>'+
+
+  '<div class="card"><div class="card-head"><h3>Recent Applications</h3>'+
+    '<button class="btn ghost small spacer" data-nav="applications">Open pipeline</button></div>'+
+    '<div class="list">'+recent.map(function(a){
+      var s=studentById(a.studentId), c=companyById(a.companyId);
+      return '<button class="list-row" data-action="open-student" data-id="'+s.id+'">'+avatarHTML(s.name)+
+        '<div><div class="row-title">'+esc(s.name)+'</div>'+
+        '<div class="row-sub">Applied to '+esc(c.name)+' · '+esc(s.dept)+' · CGPA '+s.cgpa.toFixed(1)+'</div></div>'+
+        '<div class="row-end">'+statusPill(a.stage)+'<div class="row-sub" style="margin-top:5px">'+fmtDate(a.applied)+'</div></div></button>';
+    }).join("")+'</div></div>';
+}
+
+function filteredStudents(){
+  var q=state.studentSearch.toLowerCase();
+  var list=students.filter(function(s){
+    return (state.studentDept==="All"||s.dept===state.studentDept) &&
+           (state.studentStatus==="All"||s.status===state.studentStatus) &&
+           (!q || s.name.toLowerCase().indexOf(q)>-1 || s.roll.toLowerCase().indexOf(q)>-1 ||
+             s.skills.join(" ").toLowerCase().indexOf(q)>-1);
+  });
+  if(state.studentSort==="cgpa") list.sort(function(a,b){return b.cgpa-a.cgpa});
+  if(state.studentSort==="name") list.sort(function(a,b){return a.name<b.name?-1:1});
+  if(state.studentSort==="dept") list.sort(function(a,b){return a.dept<b.dept?-1:1});
+  return list;
+}
+function renderStudents(){
+  var depts=["All"].concat(Object.keys(DEPT_COLORS));
+  var statuses=["All","Placed","In Process","Not Placed"];
+  var list=filteredStudents();
+  $("#view-students").innerHTML=
+  '<div class="card"><div class="card-head"><h3>All Students</h3>'+
+    '<span class="pill neutral">'+list.length+' of '+students.length+' shown</span>'+
+    '<div class="spacer" style="display:flex;gap:9px;flex-wrap:wrap">'+
+      '<button class="btn ghost small" data-action="export-csv">'+ICONS.download+' Export CSV</button>'+
+      '<button class="btn small" data-action="add-student">'+ICONS.plus+' Add Student</button>'+
+    '</div></div>'+
+    '<div class="toolbar" style="margin-bottom:13px">'+
+      '<input type="search" id="studentSearch" placeholder="Search by name, roll number or skill…" value="'+esc(state.studentSearch)+'" aria-label="Search students">'+
+      '<select id="studentSort" aria-label="Sort students">'+
+        '<option value="cgpa"'+(state.studentSort==="cgpa"?" selected":"")+'>Sort: Highest CGPA</option>'+
+        '<option value="name"'+(state.studentSort==="name"?" selected":"")+'>Sort: Name A–Z</option>'+
+        '<option value="dept"'+(state.studentSort==="dept"?" selected":"")+'>Sort: Department</option>'+
+      '</select></div>'+
+    '<div class="chips" style="margin-bottom:8px">'+depts.map(function(d){
+      return '<button class="chip'+(state.studentDept===d?" active":"")+'" data-action="filter-dept" data-value="'+d+'">'+d+'</button>';
+    }).join("")+'</div>'+
+    '<div class="chips" style="margin-bottom:16px">'+statuses.map(function(s){
+      return '<button class="chip'+(state.studentStatus===s?" active":"")+'" data-action="filter-status" data-value="'+s+'">'+s+'</button>';
+    }).join("")+'</div>'+
+    (list.length?
+    '<div class="table-wrap"><table><thead><tr><th>Student</th><th>Dept</th><th>CGPA</th><th>Skills</th><th>Status</th><th>Company</th></tr></thead><tbody>'+
+    list.map(function(s){
+      return '<tr class="clickable" data-action="open-student" data-id="'+s.id+'" tabindex="0">'+
+        '<td data-label="Student"><div class="person">'+avatarHTML(s.name)+'<div><b>'+esc(s.name)+'</b><small>'+esc(s.roll)+'</small></div></div></td>'+
+        '<td data-label="Dept"><span class="pill neutral">'+esc(s.dept)+'</span></td>'+
+        '<td data-label="CGPA"><span class="cgpa">'+s.cgpa.toFixed(1)+'</span></td>'+
+        '<td data-label="Skills">'+s.skills.slice(0,3).map(function(k){return '<span class="tag">'+esc(k)+'</span>'}).join("")+'</td>'+
+        '<td data-label="Status">'+statusPill(s.status)+'</td>'+
+        '<td data-label="Company">'+(s.company?'<b>'+esc(s.company)+'</b><br><small style="color:var(--muted)">₹'+s.pkg+' LPA</small>':'<span style="color:var(--muted)">—</span>')+'</td></tr>';
+    }).join("")+'</tbody></table></div>'
+    :'<div class="empty"><b>No students found</b>Try a different search or clear the filters.</div>')+
+  '</div>';
+  var input=$("#studentSearch");
+  input.addEventListener("input",function(){
+    state.studentSearch=input.value;
+    var pos=input.selectionStart; renderStudents();
+    var again=$("#studentSearch"); again.focus(); again.setSelectionRange(pos,pos);
+  });
+  $("#studentSort").addEventListener("change",function(e){state.studentSort=e.target.value;renderStudents()});
+}
+
+function renderCompanies(){
+  var q=state.companySearch.toLowerCase();
+  var list=companies.filter(function(c){
+    return !q||c.name.toLowerCase().indexOf(q)>-1||c.role.toLowerCase().indexOf(q)>-1||c.location.toLowerCase().indexOf(q)>-1;
+  });
+  $("#view-companies").innerHTML=
+  '<div class="toolbar"><input type="search" id="companySearch" placeholder="Search companies, roles or locations…" value="'+esc(state.companySearch)+'" aria-label="Search companies" style="flex:1;min-width:200px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0 15px">'+
+  '<button class="btn" data-action="add-company">'+ICONS.plus+' Add Company</button></div>'+
+  (list.length?'<div class="company-grid">'+list.map(function(c){
+    var offers=applications.filter(function(a){return a.companyId===c.id&&a.stage==="Offer"}).length;
+    var driveCount=drives.filter(function(d){return d.companyId===c.id}).length;
+    return '<button class="company-card" data-action="open-company" data-id="'+c.id+'">'+
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start">'+
+        '<div class="logo-tile" style="background:'+c.color+'">'+esc(initials(c.name))+'</div>'+
+        '<span class="pill neutral">'+esc(c.type)+'</span></div>'+
+      '<h3>'+esc(c.name)+'</h3><p class="role">'+esc(c.role)+'</p>'+
+      '<div class="meta-grid">'+
+        '<div><small>Package</small><b>₹'+c.pkg+' LPA</b></div>'+
+        '<div><small>Location</small><b>'+esc(c.location)+'</b></div>'+
+        '<div><small>Drives</small><b>'+driveCount+'</b></div>'+
+        '<div><small>Offers Given</small><b>'+offers+'</b></div>'+
+      '</div></button>';
+  }).join("")+'</div>'
+  :'<div class="card empty"><b>No companies found</b>Try a different search.</div>');
+  var input=$("#companySearch");
+  input.addEventListener("input",function(){
+    state.companySearch=input.value;
+    var pos=input.selectionStart; renderCompanies();
+    var again=$("#companySearch"); again.focus(); again.setSelectionRange(pos,pos);
+  });
+}
+
+function renderDrives(){
+  var filters=["All","Upcoming","Ongoing","Completed"];
+  var list=drives.filter(function(d){return state.driveFilter==="All"||d.status===state.driveFilter})
+    .sort(function(a,b){return a.date<b.date?-1:1});
+  $("#view-drives").innerHTML=
+  '<div class="toolbar"><div class="chips">'+filters.map(function(f){
+      return '<button class="chip'+(state.driveFilter===f?" active":"")+'" data-action="filter-drive" data-value="'+f+'">'+f+'</button>';
+    }).join("")+'</div>'+
+    '<button class="btn" data-action="add-drive" style="margin-left:auto">'+ICONS.plus+' Schedule Drive</button></div>'+
+  (list.length?'<div class="drive-grid">'+list.map(function(d){
+    var c=companyById(d.companyId), dt=new Date(d.date+"T00:00:00");
+    var applied=applications.filter(function(a){return a.companyId===c.id}).length;
+    return '<div class="drive-card"><div class="drive-top">'+
+      '<div class="date-badge"><b>'+dt.getDate()+'</b><small>'+dt.toLocaleDateString("en-IN",{month:"short"})+" '"+String(dt.getFullYear()).slice(2)+'</small></div>'+
+      '<div style="flex:1;min-width:0"><h3>'+esc(c.name)+'</h3>'+
+      '<p class="row-sub">'+esc(d.role)+' · '+esc(c.location)+'</p></div>'+
+      statusPill(d.status)+'</div>'+
+      '<div class="meta-grid">'+
+        '<div><small>Min CGPA</small><b>'+d.minCgpa.toFixed(1)+'</b></div>'+
+        '<div><small>Package</small><b>₹'+c.pkg+' LPA</b></div>'+
+        '<div><small>Openings</small><b>'+d.openings+'</b></div>'+
+        '<div><small>Applications</small><b>'+applied+'</b></div>'+
+      '</div>'+
+      '<p class="row-sub" style="margin-top:13px"><b style="color:var(--ink)">Eligible departments:</b> '+d.depts.join(", ")+'</p>'+
+      '<p class="row-sub" style="margin-top:3px"><b style="color:var(--ink)">Venue:</b> '+esc(d.venue)+' · <b style="color:var(--ink)">Skills:</b> '+d.skills.join(", ")+'</p>'+
+      '<div class="drive-actions">'+
+        '<button class="btn small" data-action="check-drive" data-id="'+d.id+'">Check My Eligibility</button>'+
+        '<button class="btn ghost small" data-action="open-drive" data-id="'+d.id+'">View Details</button>'+
+      '</div></div>';
+  }).join("")+'</div>'
+  :'<div class="card empty"><b>No drives in this category</b>Schedule a new drive to get started.</div>');
+}
+
+var STAGE_COLORS={Applied:"#2563eb",Shortlisted:"#7c3aed",Interview:"#d97706",Offer:"#0d9488",Rejected:"#e11d48"};
+function renderApplications(){
+  $("#view-applications").innerHTML=
+  '<div class="card" style="padding-bottom:14px"><div class="card-head"><h3>Application Pipeline</h3>'+
+  '<p>Move each application through the hiring stages using the arrow buttons. Reaching <b>Offer</b> marks the student as placed automatically.</p></div></div>'+
+  '<div class="kanban">'+STAGES.map(function(stage,si){
+    var cards=applications.filter(function(a){return a.stage===stage});
+    return '<div class="kcol"><h4><i class="dotc" style="background:'+STAGE_COLORS[stage]+'"></i>'+stage+
+      '<span class="n">'+cards.length+'</span></h4>'+
+      (cards.length?cards.map(function(a){
+        var s=studentById(a.studentId), c=companyById(a.companyId);
+        return '<div class="kcard"><div class="person">'+avatarHTML(s.name,34)+
+          '<div style="min-width:0"><b>'+esc(s.name)+'</b><small>'+esc(c.name)+' · '+esc(s.dept)+'</small></div></div>'+
+          '<small style="margin-top:7px">CGPA '+s.cgpa.toFixed(1)+' · Applied '+fmtDate(a.applied)+'</small>'+
+          '<div class="move">'+
+            '<button data-action="move-app" data-id="'+a.id+'" data-dir="-1" '+(si===0?"disabled":"")+' aria-label="Move back">← Back</button>'+
+            '<button data-action="move-app" data-id="'+a.id+'" data-dir="1" '+(si===STAGES.length-1?"disabled":"")+' aria-label="Move forward">Next →</button>'+
+          '</div></div>';
+      }).join(""):'<p style="color:var(--muted);font-size:13px;text-align:center;padding:14px 4px">No applications</p>')+
+    '</div>';
+  }).join("")+'</div>';
+}
+
+function checkEligibility(student,drive){
+  var checks=[];
+  checks.push({label:"CGPA requirement",pass:student.cgpa>=drive.minCgpa,
+    detail:"Student CGPA "+student.cgpa.toFixed(1)+" · Required minimum "+drive.minCgpa.toFixed(1)});
+  checks.push({label:"Department eligibility",pass:drive.depts.indexOf(student.dept)>-1,
+    detail:student.dept+(drive.depts.indexOf(student.dept)>-1?" is eligible":" is not in ")+
+      (drive.depts.indexOf(student.dept)>-1?" for this drive":"the eligible list ("+drive.depts.join(", ")+")")});
+  checks.push({label:"Backlog limit",pass:student.backlogs<=drive.maxBacklogs,
+    detail:student.backlogs+" active backlog(s) · Maximum allowed "+drive.maxBacklogs});
+  var matched=drive.skills.filter(function(k){
+    return student.skills.map(function(x){return x.toLowerCase()}).indexOf(k.toLowerCase())>-1;
+  });
+  checks.push({label:"Required skills",pass:matched.length===drive.skills.length,
+    detail:matched.length?("Matched: "+matched.join(", ")+
+      (matched.length<drive.skills.length?(" · Missing: "+drive.skills.filter(function(k){return matched.indexOf(k)<0}).join(", ")):""))
+      :("Missing: "+drive.skills.join(", "))});
+  checks.push({label:"Not already placed",pass:student.status!=="Placed",
+    detail:student.status==="Placed"?("Already placed at "+student.company):"Available for placement"});
+  var passed=checks.filter(function(c){return c.pass}).length;
+  return {checks:checks,passed:passed,total:checks.length,
+    eligible:passed===checks.length,score:Math.round(passed/checks.length*100)};
+}
+function renderEligibility(){
+  var resultHTML="";
+  if(state.eligResult){
+    var r=state.eligResult, s=studentById(state.eligStudent), d=driveById(state.eligDrive), c=companyById(d.companyId);
+    var already=applications.some(function(a){return a.studentId===s.id&&a.companyId===c.id&&a.stage!=="Rejected"});
+    var ringColor=r.eligible?"#0d9488":"#e11d48";
+    resultHTML='<div class="card"><div class="chart-flex" style="align-items:flex-start">'+
+      '<div class="score-ring">'+donutSVG([{value:r.score,color:ringColor},{value:100-r.score,color:"#e2e8f0"}],118,13)+
+        '<div class="center"><b>'+r.score+'%</b><small>Match</small></div></div>'+
+      '<div style="flex:1;min-width:230px">'+
+        '<h3 style="font-size:18px">'+esc(s.name)+' → '+esc(c.name)+'</h3>'+
+        '<p style="color:var(--muted);font-size:14px;margin:5px 0 12px">'+
+          (r.eligible?"All criteria met. This student can apply for the "+esc(d.role)+" drive on "+fmtDate(d.date)+"."
+                     :"This student does not meet every criterion yet. See the breakdown below.")+'</p>'+
+        (r.eligible
+          ? (already?'<span class="pill eligible">Application already submitted</span>'
+                    :'<button class="btn teal" data-action="apply-now">Apply Now for '+esc(c.name)+'</button>')
+          : '<span class="pill noteligible">Not eligible for this drive</span>')+
+      '</div></div>'+
+      '<div class="check-list">'+r.checks.map(function(ch){
+        return '<div class="check-item"><span class="st" style="background:'+(ch.pass?"var(--teal)":"var(--rose)")+'">'+
+          (ch.pass?ICONS.check:ICONS.x)+'</span><div><b>'+esc(ch.label)+'</b><small>'+esc(ch.detail)+'</small></div></div>';
+      }).join("")+'</div></div>';
+  }
+  $("#view-eligibility").innerHTML=
+  '<div class="card"><div class="card-head"><h3>Smart Eligibility Checker</h3>'+
+  '<p>Pick a student and a placement drive. The system instantly verifies CGPA, department, backlogs and required skills — the same matching logic a Python backend performs with database queries.</p></div>'+
+  '<div class="elig-grid">'+
+    '<div class="field"><label for="eligStudent">Student</label><select id="eligStudent">'+
+      students.map(function(s){return '<option value="'+s.id+'"'+(s.id===state.eligStudent?" selected":"")+'>'+
+        esc(s.name)+' · '+s.dept+' · CGPA '+s.cgpa.toFixed(1)+'</option>'}).join("")+
+    '</select></div>'+
+    '<div class="field"><label for="eligDrive">Placement Drive</label><select id="eligDrive">'+
+      drives.map(function(d){var c=companyById(d.companyId);
+        return '<option value="'+d.id+'"'+(d.id===state.eligDrive?" selected":"")+'>'+
+          esc(c.name)+' — '+esc(d.role)+' ('+fmtDate(d.date)+')</option>'}).join("")+
+    '</select></div>'+
+  '</div>'+
+  '<button class="btn" data-action="check-eligibility" style="margin-top:18px;width:100%;padding:13px">Check Eligibility</button></div>'+
+  resultHTML;
+  $("#eligStudent").addEventListener("change",function(e){state.eligStudent=+e.target.value;state.eligResult=null;renderEligibility()});
+  $("#eligDrive").addEventListener("change",function(e){state.eligDrive=+e.target.value;state.eligResult=null;renderEligibility()});
+}
+
+function renderAnalytics(){
+  var placed=placedStudents();
+  var funnel=STAGES.slice(0,4).map(function(stage){
+    return {stage:stage,count:applications.filter(function(a){return a.stage===stage}).length};
+  });
+  var maxFunnel=Math.max.apply(null,funnel.map(function(f){return f.count}).concat([1]));
+  var pkgBands=[
+    {label:"Above ₹8 LPA",value:placed.filter(function(s){return s.pkg>8}).length,color:"#0d9488"},
+    {label:"₹6 – 8 LPA",value:placed.filter(function(s){return s.pkg>=6&&s.pkg<=8}).length,color:"#2563eb"},
+    {label:"Below ₹6 LPA",value:placed.filter(function(s){return s.pkg<6}).length,color:"#d97706"}
+  ];
+  var topCompanies=companies.map(function(c){
+    return {name:c.name,color:c.color,
+      offers:applications.filter(function(a){return a.companyId===c.id&&a.stage==="Offer"}).length,
+      apps:applications.filter(function(a){return a.companyId===c.id}).length,pkg:c.pkg};
+  }).sort(function(a,b){return b.offers-a.offers||b.apps-a.apps});
+
+  $("#view-analytics").innerHTML=
+  '<div class="kpis">'+
+    kpiHTML("award","teal",placed.length,"Total Offers",'<span class="up">Season in progress</span>',"applications")+
+    kpiHTML("building","blue","₹"+avgPackage(),"Average Package (LPA)",'<span class="up">Across placed students</span>',"companies")+
+    kpiHTML("users","violet",students.length?Math.round(placed.length/students.length*100)+"%":"0%","Placement Rate",'<span class="warn">'+(students.length-placed.length)+' students remaining</span>',"students")+
+    kpiHTML("calendar","amber",drives.filter(function(d){return d.status==="Upcoming"}).length,"Drives Remaining",'<span class="up">More offers expected</span>',"drives")+
+  '</div>'+
+  '<div class="grid-2-eq">'+
+    '<div class="card"><div class="card-head"><h3>Department-wise Placement</h3></div>'+deptBarsHTML()+'</div>'+
+    '<div class="card"><div class="card-head"><h3>Package Distribution</h3></div>'+
+      '<div class="chart-flex">'+donutSVG(pkgBands,132,20)+
+      '<div class="legend" style="flex:1">'+pkgBands.map(function(b){
+        return '<span><i class="dotc" style="background:'+b.color+'"></i>'+b.label+'<b>'+b.value+'</b></span>';
+      }).join("")+'</div></div></div>'+
+  '</div>'+
+  '<div class="grid-2-eq">'+
+    '<div class="card"><div class="card-head"><h3>Hiring Funnel</h3>'+
+      '<p>Applications currently at each stage of the pipeline.</p></div>'+
+      '<div class="funnel">'+funnel.map(function(f){
+        var w=Math.max(24,Math.round(f.count/maxFunnel*100));
+        return '<div class="funnel-row"><div class="funnel-bar" style="width:'+w+'%;background:'+STAGE_COLORS[f.stage]+'">'+f.stage+'</div><span class="n">'+f.count+'</span></div>';
+      }).join("")+'</div></div>'+
+    '<div class="card"><div class="card-head"><h3>Top Recruiters</h3></div>'+
+      '<div class="list">'+topCompanies.slice(0,5).map(function(c,i){
+        return '<div class="list-row" style="cursor:default">'+
+          '<div class="logo-tile" style="background:'+c.color+';width:40px;height:40px;font-size:14px">'+esc(initials(c.name))+'</div>'+
+          '<div><div class="row-title">'+(i+1)+'. '+esc(c.name)+'</div>'+
+          '<div class="row-sub">'+c.apps+' applications · ₹'+c.pkg+' LPA</div></div>'+
+          '<div class="row-end"><span class="pill offer">'+c.offers+' offer'+(c.offers===1?"":"s")+'</span></div></div>';
+      }).join("")+'</div></div>'+
+  '</div>';
+}
+
+function renderAbout(){
+  var modules=[
+    ["Student Management","Register students with department, CGPA, backlogs and skills. Search, filter and sort the full roster."],
+    ["Company & Drive Scheduling","Maintain partner companies and schedule placement drives with eligibility criteria and venues."],
+    ["Eligibility Matching Engine","Automatically checks CGPA, department, backlogs and skills before a student can apply to a drive."],
+    ["Application Pipeline","Track every application from Applied → Shortlisted → Interview → Offer in a visual board."],
+    ["Analytics Dashboard","Department-wise placement, package distribution, hiring funnel and top recruiters at a glance."],
+    ["Reports & Export","Download student placement reports as CSV for the placement cell and management."]
+  ];
+  $("#view-about").innerHTML=
+  '<div class="hero-band"><div><h2>About this project</h2>'+
+  '<p>A full-stack Campus Placement Management System that digitises the college placement process — replacing spreadsheets and notice boards with one smart platform for students, companies and the placement cell.</p></div></div>'+
+  '<div class="card"><div class="card-head"><h3>Tech Stack</h3></div><div class="stack-row">'+
+    [["Python","#3776ab"],["Flask (REST API)","#111827"],["SQLite / MySQL","#0d9488"],["HTML5","#e34f26"],
+     ["CSS3","#2563eb"],["JavaScript","#d97706"],["Git & GitHub","#7c3aed"]]
+    .map(function(t){return '<span class="stack-chip"><i style="background:'+t[1]+'"></i>'+t[0]+'</span>'}).join("")+
+  '</div>'+
+  '<p style="color:var(--muted);font-size:14px;line-height:1.65;margin-top:15px">'+
+  'The backend is built with <b style="color:var(--ink)">Python and Flask</b>, exposing REST APIs for students, companies, drives and applications. '+
+  'Data is stored in <b style="color:var(--ink)">SQLite</b> with relational tables and foreign keys, and the eligibility engine runs as Python business logic '+
+  'on the server. The responsive frontend uses semantic HTML, modern CSS and vanilla JavaScript.</p></div>'+
+  '<div class="card"><div class="card-head"><h3>System Modules</h3></div>'+
+  '<div class="list">'+modules.map(function(m,i){
+    return '<div class="list-row" style="cursor:default"><div class="logo-tile" style="background:'+AVATAR_COLORS[i%AVATAR_COLORS.length]+';width:40px;height:40px;font-size:15px">'+(i+1)+'</div>'+
+      '<div><div class="row-title">'+m[0]+'</div><div class="row-sub" style="line-height:1.5">'+m[1]+'</div></div></div>';
+  }).join("")+'</div></div>'+
+  '<div class="card"><div class="card-head"><h3>How It Works</h3></div>'+
+  '<div class="funnel">'+
+    ["Placement cell adds companies and schedules drives with eligibility criteria",
+     "Students register with CGPA, department, backlogs and skills",
+     "Eligibility engine matches each student to drives they qualify for",
+     "Applications move through shortlisting, interviews and offers",
+     "Analytics dashboard reports placement progress to management"]
+    .map(function(step,i){
+      return '<div class="check-item"><span class="st" style="background:var(--blue);font-weight:800;font-size:13px">'+(i+1)+'</span><div>'+step+'</div></div>';
+    }).join("")+
+  '</div></div>';
+}
+
+/* ================= Modals ================= */
+function openModal(html){
+  $("#modalBox").innerHTML=html;
+  $("#overlay").classList.add("open");
+  var first=$("#modalBox input, #modalBox select, #modalBox button");
+  if(first) setTimeout(function(){first.focus()},60);
+}
+function closeModal(){$("#overlay").classList.remove("open")}
+function modalHead(title,sub){
+  return '<div class="modal-head"><div><h3>'+title+'</h3>'+(sub?'<p>'+sub+'</p>':'')+'</div>'+
+    '<button class="icon-btn" data-action="close-modal" aria-label="Close">'+
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="width:18px;height:18px"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>';
+}
+function openStudent(id){
+  var s=studentById(id); if(!s) return;
+  var apps=applications.filter(function(a){return a.studentId===id});
+  openModal(modalHead(esc(s.name),esc(s.roll)+" · "+esc(s.dept)+" Department")+
+    '<div style="display:flex;gap:12px;align-items:center">'+avatarHTML(s.name,54)+
+      '<div>'+statusPill(s.status)+
+      (s.company?'<p style="margin-top:6px;font-size:14px">Placed at <b>'+esc(s.company)+'</b> · ₹'+s.pkg+' LPA</p>'
+                :'<p style="margin-top:6px;font-size:14px;color:var(--muted)">Looking for the right opportunity</p>')+
+      '</div></div>'+
+    '<div class="detail-grid">'+
+      '<div><small>CGPA</small><b>'+s.cgpa.toFixed(1)+' / 10</b></div>'+
+      '<div><small>Active Backlogs</small><b>'+s.backlogs+'</b></div>'+
+      '<div><small>Department</small><b>'+esc(s.dept)+'</b></div>'+
+      '<div><small>Roll Number</small><b>'+esc(s.roll)+'</b></div>'+
+    '</div>'+
+    '<p style="font-weight:800;font-size:13px;margin-bottom:8px">SKILLS</p>'+
+    '<div>'+s.skills.map(function(k){return '<span class="tag">'+esc(k)+'</span>'}).join("")+'</div>'+
+    '<p style="font-weight:800;font-size:13px;margin:16px 0 4px">APPLICATIONS ('+apps.length+')</p>'+
+    (apps.length?'<div class="list">'+apps.map(function(a){
+        var c=companyById(a.companyId);
+        return '<div class="list-row" style="cursor:default"><div><div class="row-title">'+esc(c.name)+'</div>'+
+          '<div class="row-sub">'+esc(c.role)+' · Applied '+fmtDate(a.applied)+'</div></div>'+
+          '<div class="row-end">'+statusPill(a.stage)+'</div></div>';
+      }).join("")+'</div>'
+      :'<p style="color:var(--muted);font-size:14px">No applications yet.</p>')+
+    '<div class="modal-actions"><button class="btn" data-action="check-student" data-id="'+s.id+'">Check Drive Eligibility</button>'+
+    '<button class="btn ghost" data-action="close-modal">Close</button></div>');
+}
+function openCompany(id){
+  var c=companyById(id); if(!c) return;
+  var cDrives=drives.filter(function(d){return d.companyId===id});
+  var offers=applications.filter(function(a){return a.companyId===id&&a.stage==="Offer"});
+  openModal(modalHead(esc(c.name),esc(c.role)+" · "+esc(c.location))+
+    '<div style="display:flex;gap:12px;align-items:center"><div class="logo-tile" style="background:'+c.color+';width:54px;height:54px;font-size:19px">'+esc(initials(c.name))+'</div>'+
+    '<p style="font-size:14px;color:var(--muted);line-height:1.55">'+esc(c.about)+'</p></div>'+
+    '<div class="detail-grid">'+
+      '<div><small>Package</small><b>₹'+c.pkg+' LPA</b></div>'+
+      '<div><small>Company Type</small><b>'+esc(c.type)+'</b></div>'+
+      '<div><small>Drives Scheduled</small><b>'+cDrives.length+'</b></div>'+
+      '<div><small>Offers Released</small><b>'+offers.length+'</b></div>'+
+    '</div>'+
+    '<p style="font-weight:800;font-size:13px;margin-bottom:4px">DRIVES</p>'+
+    (cDrives.length?'<div class="list">'+cDrives.map(function(d){
+        return '<button class="list-row" data-action="open-drive" data-id="'+d.id+'"><div>'+
+          '<div class="row-title">'+esc(d.role)+'</div>'+
+          '<div class="row-sub">'+fmtDate(d.date)+' · '+esc(d.venue)+' · Min CGPA '+d.minCgpa.toFixed(1)+'</div></div>'+
+          '<div class="row-end">'+statusPill(d.status)+'</div></button>';
+      }).join("")+'</div>'
+      :'<p style="color:var(--muted);font-size:14px">No drives scheduled yet.</p>')+
+    '<div class="modal-actions"><button class="btn ghost" data-action="close-modal">Close</button></div>');
+}
+function openDrive(id){
+  var d=driveById(id); if(!d) return;
+  var c=companyById(d.companyId);
+  var eligible=students.filter(function(s){return checkEligibility(s,d).eligible});
+  openModal(modalHead(esc(c.name)+" Drive",esc(d.role)+" · "+fmtDate(d.date))+
+    '<div style="display:flex;gap:10px;align-items:center">'+statusPill(d.status)+
+    '<span class="pill neutral">'+eligible.length+' students eligible</span></div>'+
+    '<div class="detail-grid">'+
+      '<div><small>Package</small><b>₹'+c.pkg+' LPA</b></div>'+
+      '<div><small>Venue</small><b>'+esc(d.venue)+'</b></div>'+
+      '<div><small>Minimum CGPA</small><b>'+d.minCgpa.toFixed(1)+'</b></div>'+
+      '<div><small>Max Backlogs</small><b>'+d.maxBacklogs+'</b></div>'+
+      '<div><small>Openings</small><b>'+d.openings+'</b></div>'+
+      '<div><small>Location</small><b>'+esc(c.location)+'</b></div>'+
+    '</div>'+
+    '<p style="font-weight:800;font-size:13px;margin-bottom:8px">ELIGIBLE DEPARTMENTS</p>'+
+    '<div>'+d.depts.map(function(x){return '<span class="tag">'+esc(x)+'</span>'}).join("")+'</div>'+
+    '<p style="font-weight:800;font-size:13px;margin:14px 0 8px">REQUIRED SKILLS</p>'+
+    '<div>'+d.skills.map(function(x){return '<span class="tag">'+esc(x)+'</span>'}).join("")+'</div>'+
+    (eligible.length?'<p style="font-weight:800;font-size:13px;margin:16px 0 4px">TOP ELIGIBLE STUDENTS</p><div class="list">'+
+      eligible.sort(function(a,b){return b.cgpa-a.cgpa}).slice(0,4).map(function(s){
+        return '<button class="list-row" data-action="open-student" data-id="'+s.id+'">'+avatarHTML(s.name,36)+
+          '<div><div class="row-title">'+esc(s.name)+'</div><div class="row-sub">'+esc(s.dept)+' · CGPA '+s.cgpa.toFixed(1)+'</div></div>'+
+          '<div class="row-end"><span class="pill eligible">Eligible</span></div></button>';
+      }).join("")+'</div>':'')+
+    '<div class="modal-actions"><button class="btn" data-action="check-drive" data-id="'+d.id+'">Check Eligibility</button>'+
+    '<button class="btn ghost" data-action="close-modal">Close</button></div>');
+}
+function openAddStudent(){
+  openModal(modalHead("Add New Student","Register a student for the 2026–27 placement season")+
+  '<form id="addStudentForm"><div class="form-grid">'+
+    '<div class="field full"><label for="fName">Full Name</label><input id="fName" required placeholder="e.g. Priya Sharma"></div>'+
+    '<div class="field"><label for="fDept">Department</label><select id="fDept">'+
+      Object.keys(DEPT_COLORS).map(function(d){return '<option>'+d+'</option>'}).join("")+'</select></div>'+
+    '<div class="field"><label for="fCgpa">CGPA (out of 10)</label><input id="fCgpa" type="number" step="0.1" min="0" max="10" required placeholder="8.5"></div>'+
+    '<div class="field"><label for="fBacklogs">Active Backlogs</label><input id="fBacklogs" type="number" min="0" max="10" value="0" required></div>'+
+    '<div class="field"><label for="fSkills">Skills (comma separated)</label><input id="fSkills" placeholder="Python, SQL, React"></div>'+
+  '</div>'+
+  '<div class="modal-actions"><button type="submit" class="btn">Add Student</button>'+
+  '<button type="button" class="btn ghost" data-action="close-modal">Cancel</button></div></form>');
+  $("#addStudentForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var dept=$("#fDept").value;
+    var skills=$("#fSkills").value.split(",").map(function(x){return x.trim()}).filter(Boolean);
+    var s={id:nextIds.student++,name:$("#fName").value.trim(),
+      roll:dept+"24"+String(nextIds.student).padStart(2,"0"),dept:dept,
+      cgpa:Math.min(10,Math.max(0,parseFloat($("#fCgpa").value)||0)),
+      backlogs:parseInt($("#fBacklogs").value,10)||0,
+      skills:skills.length?skills:["Python"],status:"Not Placed"};
+    students.unshift(s);
+    closeModal(); renderAll(); showView("students");
+    toast(s.name+" added successfully");
+  });
+}
+function openAddCompany(){
+  openModal(modalHead("Add Company","Add a new recruiting partner")+
+  '<form id="addCompanyForm"><div class="form-grid">'+
+    '<div class="field full"><label for="cName">Company Name</label><input id="cName" required placeholder="e.g. Freshworks"></div>'+
+    '<div class="field"><label for="cRole">Job Role</label><input id="cRole" required placeholder="Software Developer"></div>'+
+    '<div class="field"><label for="cPkg">Package (LPA)</label><input id="cPkg" type="number" step="0.1" min="1" required placeholder="6.0"></div>'+
+    '<div class="field"><label for="cLoc">Location</label><input id="cLoc" required placeholder="Chennai"></div>'+
+    '<div class="field"><label for="cType">Type</label><select id="cType"><option>Product</option><option>Service</option><option>Startup</option></select></div>'+
+  '</div>'+
+  '<div class="modal-actions"><button type="submit" class="btn">Add Company</button>'+
+  '<button type="button" class="btn ghost" data-action="close-modal">Cancel</button></div></form>');
+  $("#addCompanyForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var c={id:nextIds.company++,name:$("#cName").value.trim(),role:$("#cRole").value.trim(),
+      pkg:parseFloat($("#cPkg").value)||0,location:$("#cLoc").value.trim(),type:$("#cType").value,
+      color:AVATAR_COLORS[companies.length%AVATAR_COLORS.length],
+      about:"New recruiting partner for the 2026–27 placement season."};
+    companies.unshift(c);
+    closeModal(); renderAll(); showView("companies");
+    toast(c.name+" added to partner companies");
+  });
+}
+function openAddDrive(){
+  openModal(modalHead("Schedule Placement Drive","Create a drive with eligibility criteria")+
+  '<form id="addDriveForm"><div class="form-grid">'+
+    '<div class="field full"><label for="dCompany">Company</label><select id="dCompany">'+
+      companies.map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+' — '+esc(c.role)+'</option>'}).join("")+'</select></div>'+
+    '<div class="field"><label for="dDate">Drive Date</label><input id="dDate" type="date" required value="2027-02-10"></div>'+
+    '<div class="field"><label for="dCgpa">Minimum CGPA</label><input id="dCgpa" type="number" step="0.1" min="0" max="10" value="7.0" required></div>'+
+    '<div class="field"><label for="dOpenings">Openings</label><input id="dOpenings" type="number" min="1" value="10" required></div>'+
+    '<div class="field"><label for="dVenue">Venue</label><input id="dVenue" value="Main Auditorium" required></div>'+
+    '<div class="field full"><label for="dSkills">Required Skills (comma separated)</label><input id="dSkills" value="Python, SQL"></div>'+
+  '</div>'+
+  '<div class="modal-actions"><button type="submit" class="btn">Schedule Drive</button>'+
+  '<button type="button" class="btn ghost" data-action="close-modal">Cancel</button></div></form>');
+  $("#addDriveForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var c=companyById(+$("#dCompany").value);
+    var d={id:nextIds.drive++,companyId:c.id,role:c.role,date:$("#dDate").value,
+      minCgpa:parseFloat($("#dCgpa").value)||0,maxBacklogs:0,
+      depts:["CSE","IT","MCA"],openings:parseInt($("#dOpenings").value,10)||1,
+      skills:$("#dSkills").value.split(",").map(function(x){return x.trim()}).filter(Boolean),
+      status:"Upcoming",venue:$("#dVenue").value.trim()};
+    drives.unshift(d);
+    closeModal(); renderAll(); showView("drives");
+    toast(c.name+" drive scheduled for "+fmtDate(d.date));
+  });
+}
+function openNotifications(){
+  var upcoming=drives.filter(function(d){return d.status!=="Completed"})
+    .sort(function(a,b){return a.date<b.date?-1:1}).slice(0,4);
+  openModal(modalHead("Notifications","Upcoming drives and placement updates")+
+    '<div class="list">'+upcoming.map(function(d){
+      var c=companyById(d.companyId);
+      return '<button class="list-row" data-action="open-drive" data-id="'+d.id+'">'+
+        '<div class="logo-tile" style="background:'+c.color+';width:40px;height:40px;font-size:14px">'+esc(initials(c.name))+'</div>'+
+        '<div><div class="row-title">'+esc(c.name)+' drive — '+fmtDate(d.date)+'</div>'+
+        '<div class="row-sub">'+esc(d.role)+' · '+d.openings+' openings · Min CGPA '+d.minCgpa.toFixed(1)+'</div></div>'+
+        '<div class="row-end">'+statusPill(d.status)+'</div></button>';
+    }).join("")+'</div>'+
+    '<div class="modal-actions"><button class="btn ghost" data-action="close-modal">Close</button></div>');
+}
+
+/* ================= Navigation & actions ================= */
+var PAGE_META={
+  dashboard:["Dashboard","Placement season at a glance"],
+  students:["Students","Manage registered students and placement status"],
+  companies:["Companies","Recruiting partners for 2026–27"],
+  drives:["Placement Drives","Scheduled campus recruitment drives"],
+  applications:["Applications","Track every application through the hiring pipeline"],
+  eligibility:["Eligibility Checker","Instant student–drive matching"],
+  analytics:["Analytics","Placement performance and insights"],
+  about:["About the Project","Architecture, modules and tech stack"]
+};
+function showView(view){
+  state.view=view;
+  $all(".view").forEach(function(v){v.classList.toggle("active",v.id==="view-"+view)});
+  $all("#mainNav button").forEach(function(b){b.classList.toggle("active",b.dataset.view===view)});
+  $("#pageTitle").textContent=PAGE_META[view][0];
+  $("#pageSub").textContent=PAGE_META[view][1];
+  $("#sidebar").classList.remove("open");
+  $("#scrim").classList.remove("open");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function renderAll(){
+  renderDashboard(); renderStudents(); renderCompanies(); renderDrives();
+  renderApplications(); renderEligibility(); renderAnalytics(); renderAbout();
+  $("#navStudentCount").textContent=students.length;
+  $("#navCompanyCount").textContent=companies.length;
+  $("#navDriveCount").textContent=drives.length;
+  $("#navAppCount").textContent=applications.length;
+  var placed=placedStudents().length;
+  $("#seasonText").textContent=placed+" of "+students.length+" students placed so far. Season in progress.";
+  $("#seasonBar").style.width=(students.length?Math.round(placed/students.length*100):0)+"%";
+}
+function exportCSV(){
+  var rows=[["Name","Roll Number","Department","CGPA","Backlogs","Skills","Status","Company","Package (LPA)"]];
+  students.forEach(function(s){
+    rows.push([s.name,s.roll,s.dept,s.cgpa.toFixed(1),s.backlogs,s.skills.join("; "),
+      s.status,s.company||"",s.pkg||""]);
+  });
+  var csv=rows.map(function(r){
+    return r.map(function(cell){return '"'+String(cell).replace(/"/g,'""')+'"'}).join(",");
+  }).join("\n");
+  var blob=new Blob([csv],{type:"text/csv"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="placement-students-report.csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  toast("Student report downloaded as CSV");
+}
+
+document.addEventListener("click",function(e){
+  var navBtn=e.target.closest("[data-nav]");
+  if(navBtn){showView(navBtn.dataset.nav);return}
+  var sideBtn=e.target.closest("#mainNav button");
+  if(sideBtn){showView(sideBtn.dataset.view);return}
+  var el=e.target.closest("[data-action]");
+  if(!el) return;
+  var action=el.dataset.action, id=+el.dataset.id;
+  if(action==="close-modal") closeModal();
+  else if(action==="open-student") openStudent(id);
+  else if(action==="open-company") openCompany(id);
+  else if(action==="open-drive") openDrive(id);
+  else if(action==="add-student") openAddStudent();
+  else if(action==="add-company") openAddCompany();
+  else if(action==="add-drive") openAddDrive();
+  else if(action==="export-csv") exportCSV();
+  else if(action==="filter-dept"){state.studentDept=el.dataset.value;renderStudents()}
+  else if(action==="filter-status"){state.studentStatus=el.dataset.value;renderStudents()}
+  else if(action==="filter-drive"){state.driveFilter=el.dataset.value;renderDrives()}
+  else if(action==="check-drive"){
+    state.eligDrive=id; state.eligResult=null; closeModal(); renderEligibility(); showView("eligibility");
+    toast("Select a student and tap Check Eligibility");
+  }
+  else if(action==="check-student"){
+    state.eligStudent=id; state.eligResult=null; closeModal(); renderEligibility(); showView("eligibility");
+  }
+  else if(action==="check-eligibility"){
+    state.eligResult=checkEligibility(studentById(state.eligStudent),driveById(state.eligDrive));
+    renderEligibility();
+    toast(state.eligResult.eligible?"Eligible — all criteria met":"Not eligible for this drive yet");
+  }
+  else if(action==="apply-now"){
+    var s=studentById(state.eligStudent), d=driveById(state.eligDrive), c=companyById(d.companyId);
+    applications.unshift({id:nextIds.application++,studentId:s.id,companyId:c.id,stage:"Applied",
+      applied:new Date().toISOString().slice(0,10)});
+    if(s.status==="Not Placed") s.status="In Process";
+    state.eligResult=checkEligibility(s,d);
+    renderAll(); showView("eligibility");
+    toast("Application submitted to "+c.name+" successfully");
+  }
+  else if(action==="move-app"){
+    var app=applications.filter(function(a){return a.id===id})[0];
+    if(!app) return;
+    var idx=STAGES.indexOf(app.stage)+(+el.dataset.dir);
+    if(idx<0||idx>=STAGES.length) return;
+    app.stage=STAGES[idx];
+    var st=studentById(app.studentId), co=companyById(app.companyId);
+    if(app.stage==="Offer"){st.status="Placed";st.company=co.name;st.pkg=co.pkg}
+    else if(st.status==="Placed"&&app.stage!=="Offer"){st.status="In Process";delete st.company;delete st.pkg}
+    renderAll(); showView("applications");
+    toast(st.name+" moved to "+app.stage+(app.stage==="Offer"?" at "+co.name+" 🎉":""));
+  }
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape") closeModal();
+  if(e.key==="Enter"&&e.target.matches&&e.target.matches("tr.clickable")){
+    openStudent(+e.target.dataset.id);
+  }
+});
+$("#overlay").addEventListener("click",function(e){if(e.target===this)closeModal()});
+$("#menuBtn").addEventListener("click",function(){
+  $("#sidebar").classList.add("open"); $("#scrim").classList.add("open");
+});
+$("#scrim").addEventListener("click",function(){
+  $("#sidebar").classList.remove("open"); $("#scrim").classList.remove("open");
+});
+$("#bellBtn").addEventListener("click",openNotifications);
+
+/* Global search */
+var searchInput=$("#globalSearch"), searchBox=$("#searchResults");
+searchInput.addEventListener("input",function(){
+  var q=searchInput.value.trim().toLowerCase();
+  if(q.length<2){searchBox.classList.remove("open");return}
+  var sHits=students.filter(function(s){return s.name.toLowerCase().indexOf(q)>-1}).slice(0,4);
+  var cHits=companies.filter(function(c){return c.name.toLowerCase().indexOf(q)>-1}).slice(0,3);
+  if(!sHits.length&&!cHits.length){
+    searchBox.innerHTML='<p style="padding:12px;color:var(--muted);font-size:14px">No matches found.</p>';
+  }else{
+    searchBox.innerHTML=
+      sHits.map(function(s){return '<button data-action="open-student" data-id="'+s.id+'">'+avatarHTML(s.name,34)+
+        '<span><b>'+esc(s.name)+'</b><small>'+esc(s.dept)+' · CGPA '+s.cgpa.toFixed(1)+' · '+esc(s.status)+'</small></span></button>'}).join("")+
+      cHits.map(function(c){return '<button data-action="open-company" data-id="'+c.id+'">'+
+        '<span class="logo-tile" style="background:'+c.color+';width:34px;height:34px;font-size:13px;border-radius:10px">'+esc(initials(c.name))+'</span>'+
+        '<span><b>'+esc(c.name)+'</b><small>'+esc(c.role)+' · ₹'+c.pkg+' LPA</small></span></button>'}).join("");
+  }
+  searchBox.classList.add("open");
+});
+searchBox.addEventListener("click",function(){searchBox.classList.remove("open");searchInput.value=""});
+document.addEventListener("click",function(e){
+  if(!e.target.closest(".search-wrap")) searchBox.classList.remove("open");
+});
+
+renderAll();
+showView("dashboard");
+</script>
+</body>
+</html>
